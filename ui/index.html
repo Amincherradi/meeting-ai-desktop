@@ -103,6 +103,7 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
 .seg button.on{background:var(--inp);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .lrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;font-weight:500}
 .lrow:hover{background:var(--hover)}.lrow svg{color:var(--mut);flex:none}
+.step.err{background:rgba(220,38,38,.14);color:var(--err)}.step.err::before{content:"✕ "}
 </style></head><body>
 <header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:var(--track);border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="histBtn" style="margin-left:8px">🕘 History</button><button class="btn" id="settingsBtn" style="margin-left:8px">⚙ Settings</button></header>
 <div class="upd" id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">Update now</button><button class="x" id="updX" title="Later">×</button></div>
@@ -233,7 +234,7 @@ listen("job",({payload:j})=>{
   if(j.kind==="log")addLog(j.t,j.level,j.msg);
   else if(j.kind==="status"){P=Math.max(P,j.progress);bar(P);$("pstat").textContent=j.status;setStep(stepOf(j.status))}
   else if(j.kind==="done"){P=100;bar(100,"ok");$("pstat").textContent="Done";$("peta").textContent="complete";setStep(3);data=j;render(j);finish()}
-  else if(j.kind==="error"){bar(P,"err");$("pstat").textContent="Failed";$("peta").textContent="";addLog(Date.now(),"error",j.msg);$("msg").textContent=j.msg;$("msg").classList.add("show");finish()}
+  else if(j.kind==="error"){bar(P,"err");$("pstat").textContent="Failed";$("peta").textContent="";document.querySelectorAll(".step.act").forEach(s=>s.className="step err");addLog(Date.now(),"error",j.msg);$("msg").textContent=j.msg;$("msg").classList.add("show");finish()}
 });
 $("go").onclick=async()=>{
   running=true;$("go").disabled=true;$("out").classList.remove("show");$("msg").classList.remove("show");

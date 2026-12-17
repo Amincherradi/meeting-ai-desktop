@@ -406,6 +406,31 @@ async fn summarize(ctx: &Ctx, transcript: &str, lang: &str) -> Result<Value, Str
     serde_json::from_str(t).map_err(|e| format!("Could not read summary JSON: {e}"))
 }
 
+async fn retry<T, F, Fut>(ctx: &Ctx, label: &str, mut f: F) -> Result<T, String>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = Result<T, String>>,
+{
+    let delays = [8u64, 20, 45, 90, 150];
+    let mut attempt = 0;
+    loop {
+        match f().await {
+            Ok(v) => return Ok(v),
+            Err(e) => {
+                let fatal = ["error 400", "error 401", "error 403", "error 404"].iter().any(|k| e.contains(k));
+                if fatal || attempt >= delays.len() {
+                    return Err(e);
+                }
+                let d = delays[attempt];
+                attempt += 1;
+                let short: String = e.chars().take(110).collect();
+                ctx.log("warn", format!("{label} failed ({short}). Retrying in {d}s (attempt {}/{})…", attempt + 1, delays.len() + 1));
+                tokio::time::sleep(std::time::Duration::from_secs(d)).await;
+            }
+        }
+    }
+}
+
 async fn pipeline(ctx: &Ctx, input: &str, lang: &str, work: &Path) -> Result<(String, Value), String> {
     let size = std::fs::metadata(input).map(|m| m.len()).unwrap_or(0);
     ctx.log("info", format!("Opened {} ({:.1} MB). Model: {}", input, size as f64 / 1048576.0, ctx.model));
@@ -418,17 +443,9 @@ async fn pipeline(ctx: &Ctx, input: &str, lang: &str, work: &Path) -> Result<(St
     for (i, p) in parts.iter().enumerate() {
         ctx.log("info", format!("Transcribing part {}/{}…", i + 1, parts.len()));
         ctx.set(&format!("Listening & transcribing (part {}/{})…", i + 1, parts.len()), 12.0 + 73.0 * (i as f64 / parts.len() as f64));
-        let mut attempt = 1;
-        let t = loop {
-            match transcribe_part(ctx, p, i, parts.len()).await {
-                Ok(t) => break t,
-                Err(e) if attempt < 2 => {
-                    ctx.log("warn", format!("Part {} failed ({e}). Retrying…", i + 1));
-                    attempt += 1;
-                }
-                Err(e) => return Err(format!("Part {}: {e}", i + 1)),
-            }
-        };
+        let t = retry(ctx, &format!("Part {}", i + 1), || transcribe_part(ctx, p, i, parts.len()))
+            .await
+            .map_err(|e| format!("Part {}: {e}", i + 1))?;
         ctx.log("ok", format!("Part {}/{} done ({} characters)", i + 1, parts.len(), t.chars().count()));
         texts.push(t.trim().to_string());
     }
@@ -436,7 +453,7 @@ async fn pipeline(ctx: &Ctx, input: &str, lang: &str, work: &Path) -> Result<(St
     ctx.log("info", format!("Transcript complete ({} characters)", transcript.chars().count()));
     ctx.set("Writing summary & tasks…", 88.0);
     ctx.log("info", "Generating summary and action items");
-    let analysis = summarize(ctx, &transcript, lang).await?;
+    let analysis = retry(ctx, "Summary", || summarize(ctx, &transcript, lang)).await?;
     let n = analysis["action_items"].as_array().map(|a| a.len()).unwrap_or(0);
     ctx.log("ok", format!("Found {n} action items. Done"));
     Ok((transcript, analysis))
