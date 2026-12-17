@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting AI</title>
+
+<style>
+:root{
+  --bg:#f5f6fa;--card:#fff;--line:#e6e8ef;--tx:#161a29;--mut:#6b7285;
+  --ac:#4f46e5;--ac2:#7c3aed;--acbg:#eef0ff;--ok:#16a34a;--err:#dc2626;
+  --sh:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);
+  background-image:radial-gradient(900px 380px at 50% -120px,#e3e5ff 0,transparent 70%)}
+header{max-width:920px;margin:0 auto;padding:28px 24px 0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff}
+main{max-width:920px;margin:0 auto;padding:36px 24px 80px}
+.hero{text-align:center;margin-bottom:28px}
+.hero h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{color:var(--mut);margin:0 auto;max-width:560px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:24px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;border:2px dashed #cfd3e3;border-radius:14px;background:#fafbff;cursor:pointer;transition:.15s;text-align:center}
+.drop:hover,.drop.on{border-color:var(--ac);background:var(--acbg)}
+.drop .ic{width:52px;height:52px;border-radius:14px;background:var(--acbg);color:var(--ac);display:grid;place-items:center}
+.drop b{font-size:16px}.drop small{color:var(--mut)}
+.file{display:none;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fafbff}
+.file.show{display:flex}.file .nm{flex:1;min-width:0}.file .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;line-height:1}
+.controls{display:flex;gap:14px;align-items:end;margin-top:20px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px}
+.field span{font-size:13px;color:var(--mut);font-weight:600}
+select{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--tx)}
+.go{font:inherit;font-weight:600;padding:13px 26px;border:0;border-radius:10px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 16px rgba(79,70,229,.3);transition:.15s}
+.go:hover:not(:disabled){transform:translateY(-1px)}
+.go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.steps{display:none;margin-top:24px;gap:8px}
+.steps.show{display:flex}
+.step{flex:1;padding:12px 6px;border-radius:10px;background:#f2f3f8;color:var(--mut);font-size:13px;font-weight:600;text-align:center}
+.step.act{background:var(--acbg);color:var(--ac)}.step.act::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid var(--ac);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+.step.done{background:#e9f8ef;color:var(--ok)}.step.done::before{content:"✓ "}
+@keyframes sp{to{transform:rotate(360deg)}}
+.msg{margin-top:16px;color:var(--err);font-weight:600;display:none}.msg.show{display:block}
+#out{margin-top:28px;display:none}#out.show{display:block}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:#e9ebf3;padding:4px;border-radius:12px}
+.tab{font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border:0;border-radius:9px;background:none;color:var(--mut);cursor:pointer}
+.tab.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.sp{flex:1}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--tx)}
+.btn:hover{background:#f5f6fa}
+.pane{display:none}.pane.on{display:block}
+.title{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--acbg);color:var(--ac)}
+.sec{margin-top:16px}
+.sec h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 12px}
+ul.l{margin:0;padding:0;list-style:none}
+ul.l li{position:relative;padding:8px 0 8px 22px;border-bottom:1px solid var(--line)}
+ul.l li:last-child{border:0}
+ul.l li::before{content:"";position:absolute;left:4px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.empty{color:var(--mut)}
+.task{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}
+.task input{margin-top:5px;width:18px;height:18px;accent-color:var(--ac)}
+.task .tt{font-weight:600}.task.chk .tt{text-decoration:line-through;color:var(--mut)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;background:#f2f3f8;color:var(--mut);font-weight:600}
+.tag.hi{background:#fee2e2;color:#b91c1c}.tag.md{background:#fef3c7;color:#b45309}.tag.lo{background:#e0f2fe;color:#0369a1}
+pre{white-space:pre-wrap;margin:0;font:inherit;max-height:560px;overflow:auto;line-height:1.8}
+[dir=auto]{unicode-bidi:plaintext}
+@media(max-width:620px){.hero h1{font-size:26px}.steps{flex-direction:column}.go{width:100%}}
+.prog{display:none;margin-top:22px}.prog.show{display:block}
+.pt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px;font-weight:600;gap:10px;flex-wrap:wrap}
+.pt b{color:var(--tx)}
+.track{height:10px;border-radius:99px;background:#e9ebf3;overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
+.fill.err{background:var(--err)}.fill.ok{background:var(--ok)}
+.logs{display:none;margin-top:14px;background:#0f1424;color:#c9d1e8;border-radius:12px;padding:12px 14px;font:12.5px/1.7 ui-monospace,Consolas,monospace;max-height:210px;overflow:auto}
+.logs.show{display:block}.logs div.ok{color:#4ade80}.logs div.warn{color:#fbbf24}.logs div.error{color:#f87171;font-weight:700}.logs .ts{color:#6b7599;margin-right:8px}
+input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--tx)}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,20,36,.45);place-items:center;z-index:9}.modal.show{display:grid}
+.box{width:min(440px,92vw)}
+.upd{display:none;align-items:center;gap:12px;max-width:920px;margin:16px auto 0;padding:12px 16px;background:var(--acbg);border:1px solid #cdd1ff;border-radius:12px;color:var(--ac);font-weight:600}
+.upd.show{display:flex;width:calc(100% - 48px)}.upd span{flex:1}
+</style></head><body>
+<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span style="flex:1"></span><button class="btn" id="settingsBtn">⚙ Settings</button></header>
+<div class="upd" id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">Update now</button><button class="x" id="updX" title="Later">×</button></div>
+<main>
+  <div class="hero">
+    <h1>Turn any meeting into clear notes and tasks</h1>
+    <p>Open a video or audio recording in Darija, French, English or a mix. Get a detailed summary and a to-do list.</p>
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+      <b>Drop your recording here, or click to browse</b>
+      <small>MP4, MOV, MKV, WebM, MP3, WAV, M4A… any size. Nothing is uploaded until audio is extracted.</small>
+    </div>
+    <div class="file" id="fileBox"><div class="nm"><b id="fname"></b><small id="fsize"></small></div><button class="x" id="rm" title="Remove">×</button></div>
+
+    <div class="controls">
+      <label class="field"><span>Summary language</span>
+        <select id="lang"><option value="English">English</option><option value="French">Français</option><option value="Arabic">العربية</option><option value="same">Same as the meeting</option></select>
+      </label>
+      <button class="go" id="go" disabled>Listen &amp; Generate</button>
+    </div>
+    <div class="steps" id="steps"><div class="step" data-i="0">1. Convert to audio</div><div class="step" data-i="1">2. Listen &amp; transcribe</div><div class="step" data-i="2">3. Summary &amp; tasks</div></div>
+    <div class="prog" id="prog">
+      <div class="pt"><span id="pstat">Starting…</span><span><b id="ppct">0%</b> · elapsed <b id="pel">0:00</b> · <span id="peta">estimating…</span></span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+    <div class="logs" id="logs"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="out">
+    <div class="bar">
+      <div class="tabs"><button class="tab on" data-t="sum">Summary</button><button class="tab" data-t="tasks">Tasks</button><button class="tab" data-t="tr">Transcript</button></div>
+      <div class="sp"></div>
+      <button class="btn" id="copy">Copy</button><button class="btn" id="dl">Download .md</button>
+    </div>
+    <div class="card pane on" id="p-sum"></div>
+    <div class="card pane" id="p-tasks"></div>
+    <div class="card pane" id="p-tr"></div>
+  </div>
+</main>
+<div class="modal" id="modal"><div class="card box">
+  <h3 style="margin:0 0 4px">Settings</h3>
+  <p class="empty" style="margin:0 0 16px">Your key is stored only on this computer.</p>
+  <label class="field"><span>Gemini API key</span><input id="key" type="password" placeholder="Paste your key"></label>
+  <label class="field" style="margin-top:12px"><span>Model</span><input id="model" placeholder="gemini-3.8-flash"></label>
+  <div class="controls"><span class="sp"></span><button class="btn" id="cancelS">Cancel</button><button class="go" id="saveS" style="padding:10px 22px">Save</button></div>
+</div></div>
+<script>
+const T=window.__TAURI__,invoke=T.core.invoke,listen=T.event.listen;
+const $=id=>document.getElementById(id);let file,data,running=false;
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const mb=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed(1)+" MB";
+async function pick(path){
+  if(!path){file=null;$("drop").style.display="";$("fileBox").classList.remove("show");$("go").disabled=true;return}
+  const i=await invoke("file_info",{path});file={path,...i};
+  $("drop").style.display="none";$("fileBox").classList.add("show");$("fname").textContent=i.name;$("fsize").textContent=mb(i.size);$("go").disabled=running}
+$("drop").onclick=async()=>{const p=await T.dialog.open({multiple:false,filters:[{name:"Video / Audio",extensions:["mp4","mov","mkv","webm","avi","m4v","mp3","wav","m4a","aac","ogg","flac","wma"]}]});if(p)pick(p)};
+$("rm").onclick=()=>pick(null);
+listen("tauri://drag-enter",()=>$("drop").classList.add("on"));
+listen("tauri://drag-leave",()=>$("drop").classList.remove("on"));
+listen("tauri://drag-drop",e=>{$("drop").classList.remove("on");const p=e.payload.paths?.[0];if(p&&!running)pick(p)});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t.dataset.t))});
+function setStep(i){document.querySelectorAll(".step").forEach((s,k)=>{s.className="step"+(k<i?" done":k===i?" act":"")})}
+const stepOf=s=>/Extracting/.test(s)?0:/Listening/.test(s)?1:2;
+const tm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
+let t0,tick,P=0;
+function bar(p,cls){$("fill").style.width=p+"%";$("fill").className="fill "+(cls||"");$("ppct").textContent=Math.round(p)+"%"}
+function addLog(t,level,msg){const d=document.createElement("div");d.className=level;
+  d.innerHTML=`<span class="ts">${new Date(t).toLocaleTimeString()}</span>${esc(msg)}`;$("logs").appendChild(d);$("logs").scrollTop=1e9}
+function finish(){clearInterval(tick);running=false;$("go").disabled=!file}
+listen("job",({payload:j})=>{
+  if(j.kind==="log")addLog(j.t,j.level,j.msg);
+  else if(j.kind==="status"){P=Math.max(P,j.progress);bar(P);$("pstat").textContent=j.status;setStep(stepOf(j.status))}
+  else if(j.kind==="done"){P=100;bar(100,"ok");$("pstat").textContent="Done";$("peta").textContent="complete";setStep(3);data=j;render(j);finish()}
+  else if(j.kind==="error"){bar(P,"err");$("pstat").textContent="Failed";$("peta").textContent="";addLog(Date.now(),"error",j.msg);$("msg").textContent=j.msg;$("msg").classList.add("show");finish()}
+});
+$("go").onclick=async()=>{
+  running=true;$("go").disabled=true;$("out").classList.remove("show");$("msg").classList.remove("show");
+  $("steps").classList.add("show");$("prog").classList.add("show");$("logs").classList.add("show");$("logs").innerHTML="";
+  setStep(0);bar(0);P=0;t0=Date.now();$("peta").textContent="estimating…";$("pstat").textContent="Starting…";
+  clearInterval(tick);tick=setInterval(()=>{const el=(Date.now()-t0)/1000;$("pel").textContent=tm(el);
+    $("peta").textContent=P>12&&P<99?"~"+tm(el*(100-P)/P)+" left":P>=99?"finishing…":"estimating…"},1000);
+  try{await invoke("analyze",{path:file.path,lang:$("lang").value})}
+  catch(e){bar(0,"err");$("pstat").textContent="Failed";addLog(Date.now(),"error",String(e));$("msg").textContent=String(e);$("msg").classList.add("show");finish();if(/Settings/.test(e))openSettings()}
+};
+async function openSettings(){const s=await invoke("get_settings");$("key").value=s.api_key||"";$("model").value=s.model||"";$("modal").classList.add("show")}
+$("settingsBtn").onclick=openSettings;$("cancelS").onclick=()=>$("modal").classList.remove("show");
+$("saveS").onclick=async()=>{await invoke("save_settings",{settings:{api_key:$("key").value.trim(),model:$("model").value.trim()}});$("modal").classList.remove("show")};
+invoke("get_settings").then(s=>{if(!s.api_key)openSettings()});
+(async()=>{try{
+  const u=await T.updater.check();if(!u)return;
+  $("updTxt").textContent=`Version ${u.version} is available.`;$("upd").classList.add("show");
+  $("updX").onclick=()=>$("upd").classList.remove("show");
+  $("updBtn").onclick=async()=>{$("updBtn").disabled=true;let tot=0,got=0;
+    try{await u.downloadAndInstall(ev=>{if(ev.event==="Started")tot=ev.data.contentLength||0;
+      if(ev.event==="Progress"){got+=ev.data.chunkLength;$("updTxt").textContent=tot?`Downloading update… ${Math.round(got/tot*100)}%`:"Downloading update…"}
+      if(ev.event==="Finished")$("updTxt").textContent="Installing… the app will restart"});
+      await T.process.relaunch()}
+    catch(e){$("updTxt").textContent="Update failed: "+e;$("updBtn").disabled=false}}
+}catch(e){console.warn("update check failed",e)}})();
+const list=a=>a?.length?`<ul class="l">${a.map(x=>`<li dir="auto">${esc(x)}</li>`).join("")}</ul>`:`<span class="empty">None</span>`;
+const pr=p=>{p=(p||"").toLowerCase();return /high|haut|عال/.test(p)?"hi":/med|moy|متوس/.test(p)?"md":p?"lo":""};
+function render(j){const a=j.analysis;
+  $("p-sum").innerHTML=`<h3 class="title" dir="auto">${esc(a.title)}</h3><p dir="auto" style="margin:0">${esc(a.overview)}</p>
+   <div class="chips">${(a.languages_detected||[]).map(l=>`<span class="chip">${esc(l)}</span>`).join("")}</div>
+   <div class="sec"><h2>Key points</h2>${list(a.key_points)}</div>
+   <div class="sec"><h2>Decisions</h2>${list(a.decisions)}</div>
+   <div class="sec"><h2>Open questions</h2>${list(a.open_questions)}</div>`;
+  $("p-tasks").innerHTML=a.action_items?.length?a.action_items.map(t=>`<label class="task"><input type="checkbox" onchange="this.parentNode.classList.toggle('chk',this.checked)"><div><div class="tt" dir="auto">${esc(t.task)}</div>
+   <div class="meta">${t.owner?`<span class="tag">👤 ${esc(t.owner)}</span>`:""}${t.deadline?`<span class="tag">📅 ${esc(t.deadline)}</span>`:""}${t.priority?`<span class="tag ${pr(t.priority)}">${esc(t.priority)}</span>`:""}${t.timestamp?`<span class="tag">⏱ ${esc(t.timestamp)}</span>`:""}</div></div></label>`).join(""):`<span class="empty">No tasks found</span>`;
+  $("p-tr").innerHTML=`<pre dir="auto">${esc(j.transcript)}</pre>`;
+  $("out").classList.add("show");$("out").scrollIntoView({behavior:"smooth"})}
+function md(){const a=data.analysis,L=x=>(x||[]).map(i=>"- "+i).join("\n");
+  return `# ${a.title}\n\n${a.overview}\n\n## Key points\n${L(a.key_points)}\n\n## Decisions\n${L(a.decisions)}\n\n## Action items\n`+
+  (a.action_items||[]).map(t=>`- [ ] ${t.task}${t.owner?` — ${t.owner}`:""}${t.deadline?` (${t.deadline})`:""}`).join("\n")+`\n\n## Open questions\n${L(a.open_questions)}\n\n## Transcript\n${data.transcript}\n`}
+$("copy").onclick=async e=>{await navigator.clipboard.writeText(md());e.target.textContent="Copied ✓";setTimeout(()=>e.target.textContent="Copy",1500)};
+$("dl").onclick=async()=>{const p=await T.dialog.save({defaultPath:"meeting-notes.md",filters:[{name:"Markdown",extensions:["md"]}]});if(p)await invoke("save_text",{path:p,content:md()})};
+</script></body></html>
