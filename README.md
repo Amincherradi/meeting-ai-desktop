@@ -10,3 +10,6 @@ Tauri (Rust) app: pick a meeting video/audio, it converts to audio with ffmpeg, 
 
 The updater checks the latest GitHub release for `latest.json`. Releases must be signed with the private key
 matching the `pubkey` in `src-tauri/tauri.conf.json`. Never commit the private key.
+
+## License
+MIT (see `LICENSE`). Bundled FFmpeg is GPLv3, see `THIRD_PARTY_LICENSES.md`.

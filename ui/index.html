@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meeting AI</title>
+<script>(()=>{const s=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=s})()</script>
 
 <style>
 :root{
@@ -8,9 +9,20 @@
   --ac:#4f46e5;--ac2:#7c3aed;--acbg:#eef0ff;--ok:#16a34a;--err:#dc2626;
   --sh:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
 }
+:root{color-scheme:light;--card2:#fafbff;--chip:#f2f3f8;--track:#e9ebf3;--inp:#fff;--hover:#f5f6fa;--dash:#cfd3e3;--glow:#e3e5ff;--okbg:#e9f8ef;--updline:#cdd1ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0e1118;--card:#171b25;--line:#2a3040;--tx:#e8ebf4;--mut:#9099b0;--ac:#818cf8;--ac2:#a78bfa;--acbg:#232a4a;--ok:#4ade80;--err:#f87171;
+  --sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);--card2:#1b2030;--chip:#252b3b;--track:#252b3b;--inp:#1f2433;--hover:#222838;--dash:#39415a;--glow:#1b2150;--okbg:#14301f;--updline:#3a437a}
+[data-theme=dark] .tag.hi{background:#4a1d1d;color:#fca5a5}[data-theme=dark] .tag.md{background:#4a3a14;color:#fcd34d}[data-theme=dark] .tag.lo{background:#16394d;color:#7dd3fc}
+[data-theme=dark] .go{box-shadow:0 6px 16px rgba(0,0,0,.4)}
+header .btn{padding:7px 11px}header{flex-wrap:wrap}
+.about{text-align:center}.about .logo{width:60px;height:60px;border-radius:16px;margin:0 auto 12px}.about .logo svg{width:30px;height:30px}
+.about h3{margin:0}.about p{margin:6px 0;color:var(--mut)}.kv{text-align:left;margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}.kv div:last-child{border:0}.kv span{color:var(--mut)}
+.lnk{color:var(--ac);cursor:pointer;text-decoration:underline}details{text-align:left;margin-top:12px}summary{cursor:pointer;font-weight:600}
+details pre{max-height:220px;font-size:12px;line-height:1.5;margin-top:8px;color:var(--mut)}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.65 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);
-  background-image:radial-gradient(900px 380px at 50% -120px,#e3e5ff 0,transparent 70%)}
+  background-image:radial-gradient(900px 380px at 50% -120px,var(--glow) 0,transparent 70%)}
 header{max-width:920px;margin:0 auto;padding:28px 24px 0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff}
 main{max-width:920px;margin:0 auto;padding:36px 24px 80px}
@@ -18,37 +30,37 @@ main{max-width:920px;margin:0 auto;padding:36px 24px 80px}
 .hero h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
 .hero p{color:var(--mut);margin:0 auto;max-width:560px;font-size:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:24px}
-.drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;border:2px dashed #cfd3e3;border-radius:14px;background:#fafbff;cursor:pointer;transition:.15s;text-align:center}
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;border:2px dashed var(--dash);border-radius:14px;background:var(--card2);cursor:pointer;transition:.15s;text-align:center}
 .drop:hover,.drop.on{border-color:var(--ac);background:var(--acbg)}
 .drop .ic{width:52px;height:52px;border-radius:14px;background:var(--acbg);color:var(--ac);display:grid;place-items:center}
 .drop b{font-size:16px}.drop small{color:var(--mut)}
-.file{display:none;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fafbff}
+.file{display:none;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .file.show{display:flex}.file .nm{flex:1;min-width:0}.file .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file small{color:var(--mut)}
 .x{border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;line-height:1}
 .controls{display:flex;gap:14px;align-items:end;margin-top:20px;flex-wrap:wrap}
 .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px}
 .field span{font-size:13px;color:var(--mut);font-weight:600}
-select{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--tx)}
+select{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--tx)}
 .go{font:inherit;font-weight:600;padding:13px 26px;border:0;border-radius:10px;color:#fff;cursor:pointer;
   background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 16px rgba(79,70,229,.3);transition:.15s}
 .go:hover:not(:disabled){transform:translateY(-1px)}
 .go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .steps{display:none;margin-top:24px;gap:8px}
 .steps.show{display:flex}
-.step{flex:1;padding:12px 6px;border-radius:10px;background:#f2f3f8;color:var(--mut);font-size:13px;font-weight:600;text-align:center}
+.step{flex:1;padding:12px 6px;border-radius:10px;background:var(--chip);color:var(--mut);font-size:13px;font-weight:600;text-align:center}
 .step.act{background:var(--acbg);color:var(--ac)}.step.act::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid var(--ac);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
-.step.done{background:#e9f8ef;color:var(--ok)}.step.done::before{content:"✓ "}
+.step.done{background:var(--okbg);color:var(--ok)}.step.done::before{content:"✓ "}
 @keyframes sp{to{transform:rotate(360deg)}}
 .msg{margin-top:16px;color:var(--err);font-weight:600;display:none}.msg.show{display:block}
 #out{margin-top:28px;display:none}#out.show{display:block}
 .bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.tabs{display:flex;gap:4px;background:#e9ebf3;padding:4px;border-radius:12px}
+.tabs{display:flex;gap:4px;background:var(--track);padding:4px;border-radius:12px}
 .tab{font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border:0;border-radius:9px;background:none;color:var(--mut);cursor:pointer}
-.tab.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tab.on{background:var(--inp);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .sp{flex:1}
-.btn{font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--tx)}
-.btn:hover{background:#f5f6fa}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border:1px solid var(--line);background:var(--inp);border-radius:10px;cursor:pointer;color:var(--tx)}
+.btn:hover{background:var(--hover)}
 .pane{display:none}.pane.on{display:block}
 .title{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
@@ -64,7 +76,7 @@ ul.l li::before{content:"";position:absolute;left:4px;top:17px;width:7px;height:
 .task input{margin-top:5px;width:18px;height:18px;accent-color:var(--ac)}
 .task .tt{font-weight:600}.task.chk .tt{text-decoration:line-through;color:var(--mut)}
 .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:12px;padding:2px 9px;border-radius:99px;background:#f2f3f8;color:var(--mut);font-weight:600}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--mut);font-weight:600}
 .tag.hi{background:#fee2e2;color:#b91c1c}.tag.md{background:#fef3c7;color:#b45309}.tag.lo{background:#e0f2fe;color:#0369a1}
 pre{white-space:pre-wrap;margin:0;font:inherit;max-height:560px;overflow:auto;line-height:1.8}
 [dir=auto]{unicode-bidi:plaintext}
@@ -72,21 +84,21 @@ pre{white-space:pre-wrap;margin:0;font:inherit;max-height:560px;overflow:auto;li
 .prog{display:none;margin-top:22px}.prog.show{display:block}
 .pt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px;font-weight:600;gap:10px;flex-wrap:wrap}
 .pt b{color:var(--tx)}
-.track{height:10px;border-radius:99px;background:#e9ebf3;overflow:hidden}
+.track{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
 .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
 .fill.err{background:var(--err)}.fill.ok{background:var(--ok)}
 .logs{display:none;margin-top:14px;background:#0f1424;color:#c9d1e8;border-radius:12px;padding:12px 14px;font:12.5px/1.7 ui-monospace,Consolas,monospace;max-height:210px;overflow:auto}
 .logs.show{display:block}.logs div.ok{color:#4ade80}.logs div.warn{color:#fbbf24}.logs div.error{color:#f87171;font-weight:700}.logs .ts{color:#6b7599;margin-right:8px}
-input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--tx)}
+input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--tx)}
 .modal{display:none;position:fixed;inset:0;background:rgba(15,20,36,.45);place-items:center;z-index:9}.modal.show{display:grid}
 .box{width:min(440px,92vw)}
-.upd{display:none;align-items:center;gap:12px;max-width:920px;margin:16px auto 0;padding:12px 16px;background:var(--acbg);border:1px solid #cdd1ff;border-radius:12px;color:var(--ac);font-weight:600}
+.upd{display:none;align-items:center;gap:12px;max-width:920px;margin:16px auto 0;padding:12px 16px;background:var(--acbg);border:1px solid var(--updline);border-radius:12px;color:var(--ac);font-weight:600}
 .upd.show{display:flex;width:calc(100% - 48px)}.upd span{flex:1}
 .hi{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
 .hi:hover{background:var(--acbg)}.hi .m{flex:1;min-width:0}.hi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hi small{color:var(--mut)}.hi .del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;padding:6px}.hi .del:hover{color:var(--err)}
 </style></head><body>
-<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:#e9ebf3;border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="histBtn">🕘 History</button><button class="btn" id="settingsBtn" style="margin-left:8px">⚙ Settings</button></header>
+<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:var(--track);border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="themeBtn" title="Dark / light mode">🌙</button><button class="btn" id="aboutBtn" title="About" style="margin-left:8px">ℹ️</button><button class="btn" id="histBtn" style="margin-left:8px">🕘 History</button><button class="btn" id="settingsBtn" style="margin-left:8px">⚙ Settings</button></header>
 <div class="upd" id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">Update now</button><button class="x" id="updX" title="Later">×</button></div>
 <main>
   <div class="hero">
@@ -128,6 +140,41 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
     <div class="card pane" id="p-tr"></div>
   </div>
 </main>
+<div class="modal" id="updModal"><div class="card box" style="width:min(460px,94vw);text-align:center">
+  <div style="font-size:34px">🎉</div><h3 id="umVer" style="margin:6px 0 2px"></h3><p class="empty" id="umCur" style="margin:0 0 12px"></p>
+  <pre id="umNotes" style="text-align:left;font-size:13px;max-height:140px;margin-bottom:14px;color:var(--mut)"></pre>
+  <div class="track" id="umBar" style="display:none;margin-bottom:14px"><div class="fill" id="umFill"></div></div>
+  <div class="controls" style="justify-content:center;margin-top:6px"><button class="btn" id="umLater">Later</button><button class="go" id="umBtn" style="padding:11px 22px">Download & install</button></div>
+</div></div>
+<div class="modal" id="about"><div class="card box about" style="width:min(520px,94vw)">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>
+  <h3>Meeting AI</h3><p>Turn meeting recordings into notes and tasks.<br>Darija, French, English and mixed.</p>
+  <div class="kv">
+    <div><span>Version</span><b id="abVer">…</b></div>
+    <div><span>Author</span><b>Amincherradi</b></div>
+    <div><span>License</span><b>MIT</b></div>
+    <div><span>Built with</span><b>Tauri + Rust</b></div>
+    <div><span>AI</span><b>Google Gemini</b></div>
+    <div><span>Source</span><span class="lnk" data-url="https://github.com/Amincherradi/meeting-ai-desktop">GitHub</span></div>
+  </div>
+  <div class="controls" style="justify-content:center;margin-top:0"><button class="btn" id="abUpd">Check for updates</button><button class="btn" id="abClose">Close</button></div>
+  <p id="abMsg" style="min-height:22px"></p>
+  <details><summary>License &amp; third-party software</summary>
+    <pre>MIT License. Copyright (c) 2026 Amincherradi.
+Free to use, copy, modify and distribute, provided the copyright
+notice is kept. The software is provided "as is", without warranty.
+
+Third-party:
+- FFmpeg (bundled, run as a separate program for audio conversion).
+  This build is licensed under GNU GPL v3.
+  Source: https://ffmpeg.org/download.html and https://www.gyan.dev/ffmpeg/builds/
+- Tauri and Rust crates: MIT or Apache-2.0.
+- Google Gemini API: your audio is sent to Google for transcription,
+  subject to Google's terms: https://ai.google.dev/gemini-api/terms
+
+Full texts: see LICENSE and THIRD_PARTY_LICENSES.md in the repository.</pre>
+  </details>
+</div></div>
 <div class="modal" id="hist"><div class="card box" style="width:min(620px,94vw)">
   <div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;flex:1">Past meetings</h3><button class="x" id="histX">×</button></div>
   <div id="histList" style="max-height:60vh;overflow:auto"></div>
@@ -195,17 +242,36 @@ $("histBtn").onclick=openHistory;$("histX").onclick=()=>$("hist").classList.remo
 $("saveS").onclick=async()=>{await invoke("save_settings",{settings:{api_key:$("key").value.trim(),model:$("model").value.trim()}});$("modal").classList.remove("show")};
 invoke("get_settings").then(s=>{if(!s.api_key)openSettings()});
 T.app.getVersion().then(v=>$("ver").textContent="v"+v);
-(async()=>{try{
-  const u=await T.updater.check();if(!u)return;
-  $("updTxt").textContent=`Version ${u.version} is available.`;$("upd").classList.add("show");
-  $("updX").onclick=()=>$("upd").classList.remove("show");
-  $("updBtn").onclick=async()=>{$("updBtn").disabled=true;let tot=0,got=0;
-    try{await u.downloadAndInstall(ev=>{if(ev.event==="Started")tot=ev.data.contentLength||0;
-      if(ev.event==="Progress"){got+=ev.data.chunkLength;$("updTxt").textContent=tot?`Downloading update… ${Math.round(got/tot*100)}%`:"Downloading update…"}
-      if(ev.event==="Finished")$("updTxt").textContent="Installing… the app will restart"});
-      await T.process.relaunch()}
-    catch(e){$("updTxt").textContent="Update failed: "+e;$("updBtn").disabled=false}}
-}catch(e){console.warn("update check failed",e)}})();
+async function checkUpdate(manual){
+  try{
+    const u=await T.updater.check();
+    if(!u){if(manual)$("abMsg").textContent="You're up to date ✓";return}
+    $("about").classList.remove("show");
+    $("umVer").textContent=`Version ${u.version} is available`;
+    $("umCur").textContent=`You have ${u.currentVersion}.`;
+    $("umNotes").textContent=u.body||"";$("umNotes").style.display=u.body?"block":"none";
+    $("umBar").style.display="none";$("umBtn").disabled=false;$("umBtn").textContent="Download & install";$("umLater").style.display="";
+    $("updModal").classList.add("show");
+    $("umLater").onclick=()=>$("updModal").classList.remove("show");
+    $("umBtn").onclick=async()=>{$("umBtn").disabled=true;$("umLater").style.display="none";$("umBar").style.display="block";let tot=0,got=0;
+      try{await u.downloadAndInstall(ev=>{if(ev.event==="Started")tot=ev.data.contentLength||0;
+        if(ev.event==="Progress"){got+=ev.data.chunkLength;const p=tot?Math.round(got/tot*100):0;$("umFill").style.width=p+"%";$("umBtn").textContent=tot?`Downloading… ${p}%`:"Downloading…"}
+        if(ev.event==="Finished"){$("umFill").style.width="100%";$("umBtn").textContent="Installing… the app will restart"}});
+        await T.process.relaunch()}
+      catch(e){$("umBtn").textContent="Failed: "+e+" (click to retry)";$("umBtn").disabled=false;$("umLater").style.display=""}}
+  }catch(e){console.warn("update check failed",e);if(manual)$("abMsg").textContent="Could not check for updates (offline?)"}
+}
+checkUpdate(false);
+// theme
+function applyTheme(s){document.documentElement.dataset.theme=s;localStorage.setItem("theme",s);$("themeBtn").textContent=s==="dark"?"☀️":"🌙"}
+applyTheme(document.documentElement.dataset.theme);
+$("themeBtn").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+// about
+$("aboutBtn").onclick=()=>{$("abMsg").textContent="";$("about").classList.add("show")};
+$("abClose").onclick=()=>$("about").classList.remove("show");
+$("abUpd").onclick=()=>{$("abMsg").textContent="Checking…";checkUpdate(true)};
+T.app.getVersion().then(v=>$("abVer").textContent=v);
+document.querySelectorAll("[data-url]").forEach(el=>el.onclick=()=>T.opener.openUrl(el.dataset.url));
 const list=a=>a?.length?`<ul class="l">${a.map(x=>`<li dir="auto">${esc(x)}</li>`).join("")}</ul>`:`<span class="empty">None</span>`;
 const pr=p=>{p=(p||"").toLowerCase();return /high|haut|عال/.test(p)?"hi":/med|moy|متوس/.test(p)?"md":p?"lo":""};
 function render(j){const a=j.analysis;
