@@ -97,8 +97,14 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
 .hi{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
 .hi:hover{background:var(--acbg)}.hi .m{flex:1;min-width:0}.hi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hi small{color:var(--mut)}.hi .del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;padding:6px}.hi .del:hover{color:var(--err)}
+.spane{display:none}.spane.on{display:block}
+.seg{display:inline-flex;background:var(--track);border-radius:10px;padding:3px;gap:2px;align-self:flex-start}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--inp);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;font-weight:500}
+.lrow:hover{background:var(--hover)}.lrow svg{color:var(--mut);flex:none}
 </style></head><body>
-<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:var(--track);border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="themeBtn" title="Dark / light mode">🌙</button><button class="btn" id="aboutBtn" title="About" style="margin-left:8px">ℹ️</button><button class="btn" id="histBtn" style="margin-left:8px">🕘 History</button><button class="btn" id="settingsBtn" style="margin-left:8px">⚙ Settings</button></header>
+<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:var(--track);border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="histBtn" style="margin-left:8px">🕘 History</button><button class="btn" id="settingsBtn" style="margin-left:8px">⚙ Settings</button></header>
 <div class="upd" id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">Update now</button><button class="x" id="updX" title="Later">×</button></div>
 <main>
   <div class="hero">
@@ -146,21 +152,41 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
   <div class="track" id="umBar" style="display:none;margin-bottom:14px"><div class="fill" id="umFill"></div></div>
   <div class="controls" style="justify-content:center;margin-top:6px"><button class="btn" id="umLater">Later</button><button class="go" id="umBtn" style="padding:11px 22px">Download & install</button></div>
 </div></div>
-<div class="modal" id="about"><div class="card box about" style="width:min(520px,94vw)">
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>
-  <h3>Meeting AI</h3><p>Turn meeting recordings into notes and tasks.<br>Darija, French, English and mixed.</p>
-  <div class="kv">
-    <div><span>Version</span><b id="abVer">…</b></div>
-    <div><span>Author</span><b>Amincherradi</b></div>
-    <div><span>License</span><b>MIT</b></div>
-    <div><span>Built with</span><b>Tauri + Rust</b></div>
-    <div><span>AI</span><b>Google Gemini</b></div>
-    <div><span>Source</span><span class="lnk" data-url="https://github.com/Amincherradi/meeting-ai-desktop">GitHub</span></div>
+<div class="modal" id="hist"><div class="card box" style="width:min(620px,94vw)">
+  <div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;flex:1">Past meetings</h3><button class="x" id="histX">×</button></div>
+  <div id="histList" style="max-height:60vh;overflow:auto"></div>
+</div></div>
+<div class="modal" id="modal"><div class="card box" style="width:min(560px,94vw);padding:0">
+  <div style="display:flex;align-items:center;padding:16px 20px 0"><h3 style="margin:0;flex:1">Settings</h3><button class="x" id="cancelS" title="Close">×</button></div>
+  <div style="padding:14px 20px 0"><div class="tabs" style="display:inline-flex"><button class="tab on" data-s="gen">General</button><button class="tab" data-s="abt">About</button></div></div>
+
+  <div class="spane on" id="s-gen" style="padding:18px 20px 6px">
+    <label class="field"><span>Gemini API key</span><input id="key" type="password" placeholder="Paste your key"></label>
+    <p class="empty" style="margin:6px 0 0;font-size:13px">Stored only on this computer.</p>
+    <label class="field" style="margin-top:14px"><span>Model</span><input id="model" placeholder="gemini-3.8-flash"></label>
+    <div class="field" style="margin-top:14px"><span>Appearance</span>
+      <div class="seg" id="seg"><button data-th="light">☀️ Light</button><button data-th="dark">🌙 Dark</button></div>
+    </div>
   </div>
-  <div class="controls" style="justify-content:center;margin-top:0"><button class="btn" id="abUpd">Check for updates</button><button class="btn" id="abClose">Close</button></div>
-  <p id="abMsg" style="min-height:22px"></p>
-  <details><summary>License &amp; third-party software</summary>
-    <pre>MIT License. Copyright (c) 2026 Amincherradi.
+
+  <div class="spane" id="s-abt" style="padding:18px 20px 6px">
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="logo" style="width:52px;height:52px;border-radius:14px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>
+      <div><b style="font-size:17px">Meeting AI</b><div class="empty">Version <span id="abVer">…</span></div></div>
+    </div>
+    <p style="margin:0 0 14px;color:var(--mut)">Turn meeting recordings into notes and tasks. Darija, French, English and mixed.</p>
+    <div class="kv" style="margin:0 0 12px">
+      <div><span>Author</span><b>Amincherradi</b></div>
+      <div><span>License</span><b>MIT</b></div>
+      <div><span>Built with</span><b>Tauri + Rust</b></div>
+      <div><span>AI</span><b>Google Gemini</b></div>
+    </div>
+    <div class="lrow" data-url="https://github.com/Amincherradi/meeting-ai-desktop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Source code on GitHub</div>
+    <div class="lrow" data-url="https://github.com/Amincherradi/meeting-ai-desktop/issues"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Report an issue</div>
+    <div class="lrow" data-url="https://github.com/Amincherradi/meeting-ai-desktop/releases"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>All versions &amp; release notes</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px"><button class="btn" id="abUpd">Check for updates</button><span id="abMsg" class="empty"></span></div>
+    <details><summary>License &amp; third-party software</summary>
+      <pre>MIT License. Copyright (c) 2026 Amincherradi.
 Free to use, copy, modify and distribute, provided the copyright
 notice is kept. The software is provided "as is", without warranty.
 
@@ -173,18 +199,10 @@ Third-party:
   subject to Google's terms: https://ai.google.dev/gemini-api/terms
 
 Full texts: see LICENSE and THIRD_PARTY_LICENSES.md in the repository.</pre>
-  </details>
-</div></div>
-<div class="modal" id="hist"><div class="card box" style="width:min(620px,94vw)">
-  <div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;flex:1">Past meetings</h3><button class="x" id="histX">×</button></div>
-  <div id="histList" style="max-height:60vh;overflow:auto"></div>
-</div></div>
-<div class="modal" id="modal"><div class="card box">
-  <h3 style="margin:0 0 4px">Settings</h3>
-  <p class="empty" style="margin:0 0 16px">Your key is stored only on this computer.</p>
-  <label class="field"><span>Gemini API key</span><input id="key" type="password" placeholder="Paste your key"></label>
-  <label class="field" style="margin-top:12px"><span>Model</span><input id="model" placeholder="gemini-3.8-flash"></label>
-  <div class="controls"><span class="sp"></span><button class="btn" id="cancelS">Cancel</button><button class="go" id="saveS" style="padding:10px 22px">Save</button></div>
+    </details>
+  </div>
+
+  <div class="controls" style="padding:6px 20px 18px;margin-top:6px"><span class="sp"></span><button class="go" id="saveS" style="padding:10px 22px">Save</button></div>
 </div></div>
 <script>
 const T=window.__TAURI__,invoke=T.core.invoke,listen=T.event.listen;
@@ -226,7 +244,10 @@ $("go").onclick=async()=>{
   try{await invoke("analyze",{path:file.path,lang:$("lang").value})}
   catch(e){bar(0,"err");$("pstat").textContent="Failed";addLog(Date.now(),"error",String(e));$("msg").textContent=String(e);$("msg").classList.add("show");finish();if(/Settings/.test(e))openSettings()}
 };
-async function openSettings(){const s=await invoke("get_settings");$("key").value=s.api_key||"";$("model").value=s.model||"";$("modal").classList.add("show")}
+function settingsTab(n){document.querySelectorAll("#modal .tab").forEach(x=>x.classList.toggle("on",x.dataset.s===n));
+  document.querySelectorAll(".spane").forEach(p=>p.classList.toggle("on",p.id==="s-"+n));$("saveS").style.display=n==="gen"?"":"none"}
+document.querySelectorAll("#modal .tab").forEach(b=>b.onclick=()=>settingsTab(b.dataset.s));
+async function openSettings(){const s=await invoke("get_settings");$("key").value=s.api_key||"";$("model").value=s.model||"";$("abMsg").textContent="";settingsTab("gen");$("modal").classList.add("show")}
 $("settingsBtn").onclick=openSettings;
 async function openHistory(){
   const L=await invoke("list_meetings");const box=$("histList");
@@ -246,7 +267,7 @@ async function checkUpdate(manual){
   try{
     const u=await T.updater.check();
     if(!u){if(manual)$("abMsg").textContent="You're up to date ✓";return}
-    $("about").classList.remove("show");
+    $("modal").classList.remove("show");
     $("umVer").textContent=`Version ${u.version} is available`;
     $("umCur").textContent=`You have ${u.currentVersion}.`;
     $("umNotes").textContent=u.body||"";$("umNotes").style.display=u.body?"block":"none";
@@ -263,12 +284,12 @@ async function checkUpdate(manual){
 }
 checkUpdate(false);
 // theme
-function applyTheme(s){document.documentElement.dataset.theme=s;localStorage.setItem("theme",s);$("themeBtn").textContent=s==="dark"?"☀️":"🌙"}
+function applyTheme(s){document.documentElement.dataset.theme=s;localStorage.setItem("theme",s);document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.th===s))}
 applyTheme(document.documentElement.dataset.theme);
-$("themeBtn").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>applyTheme(b.dataset.th));
 // about
-$("aboutBtn").onclick=()=>{$("abMsg").textContent="";$("about").classList.add("show")};
-$("abClose").onclick=()=>$("about").classList.remove("show");
+
+
 $("abUpd").onclick=()=>{$("abMsg").textContent="Checking…";checkUpdate(true)};
 T.app.getVersion().then(v=>$("abVer").textContent=v);
 document.querySelectorAll("[data-url]").forEach(el=>el.onclick=()=>T.opener.openUrl(el.dataset.url));
