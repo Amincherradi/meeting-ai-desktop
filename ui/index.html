@@ -83,7 +83,7 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
 .upd{display:none;align-items:center;gap:12px;max-width:920px;margin:16px auto 0;padding:12px 16px;background:var(--acbg);border:1px solid #cdd1ff;border-radius:12px;color:var(--ac);font-weight:600}
 .upd.show{display:flex;width:calc(100% - 48px)}.upd span{flex:1}
 </style></head><body>
-<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span style="flex:1"></span><button class="btn" id="settingsBtn">⚙ Settings</button></header>
+<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:#e9ebf3;border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="settingsBtn">⚙ Settings</button></header>
 <div class="upd" id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">Update now</button><button class="x" id="updX" title="Later">×</button></div>
 <main>
   <div class="hero">
@@ -176,6 +176,7 @@ async function openSettings(){const s=await invoke("get_settings");$("key").valu
 $("settingsBtn").onclick=openSettings;$("cancelS").onclick=()=>$("modal").classList.remove("show");
 $("saveS").onclick=async()=>{await invoke("save_settings",{settings:{api_key:$("key").value.trim(),model:$("model").value.trim()}});$("modal").classList.remove("show")};
 invoke("get_settings").then(s=>{if(!s.api_key)openSettings()});
+T.app.getVersion().then(v=>$("ver").textContent="v"+v);
 (async()=>{try{
   const u=await T.updater.check();if(!u)return;
   $("updTxt").textContent=`Version ${u.version} is available.`;$("upd").classList.add("show");
