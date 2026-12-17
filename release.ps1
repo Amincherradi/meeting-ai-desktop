@@ -26,4 +26,5 @@ $sig = (Get-Content "$b\Meeting AI_${Version}_x64-setup.exe.sig" -Raw).Trim()
 # 4. commit, push, publish
 git add -A; git commit -m "Release $Version`n`nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"; git push
 gh release create "v$Version" $exe "$b\latest.json" --repo $repo --title "Meeting AI $Version" --notes $Notes
+gh release upload updates "$b\latest.json" --repo $repo --clobber
 Write-Host "Released $Version. Installed apps will offer it on next launch."

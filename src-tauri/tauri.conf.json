@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Meeting AI",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "identifier": "com.meetingai.desktop",
   "build": {
     "frontendDist": "../ui"
@@ -42,6 +42,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY3MjY5QTJBRDU3NkRBMTAKUldRUTJuYlZLcG9tOTc3SitjMDZWUjByTUREU0h3WjU4V2dQR3NSUm5ramRSd2t4TWRUQlRlNVMK",
       "endpoints": [
+        "https://github.com/Amincherradi/meeting-ai-desktop/releases/download/updates/latest.json",
         "https://github.com/Amincherradi/meeting-ai-desktop/releases/latest/download/latest.json"
       ],
       "windows": {
