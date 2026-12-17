@@ -82,8 +82,11 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
 .box{width:min(440px,92vw)}
 .upd{display:none;align-items:center;gap:12px;max-width:920px;margin:16px auto 0;padding:12px 16px;background:var(--acbg);border:1px solid #cdd1ff;border-radius:12px;color:var(--ac);font-weight:600}
 .upd.show{display:flex;width:calc(100% - 48px)}.upd span{flex:1}
+.hi{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.hi:hover{background:var(--acbg)}.hi .m{flex:1;min-width:0}.hi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi small{color:var(--mut)}.hi .del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;padding:6px}.hi .del:hover{color:var(--err)}
 </style></head><body>
-<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:#e9ebf3;border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="settingsBtn">⚙ Settings</button></header>
+<header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 7v10M3 11v2M21 11v2"/></svg></div>Meeting AI<span id="ver" style="font-size:12px;font-weight:600;color:var(--mut);background:#e9ebf3;border-radius:99px;padding:2px 9px"></span><span style="flex:1"></span><button class="btn" id="histBtn">🕘 History</button><button class="btn" id="settingsBtn" style="margin-left:8px">⚙ Settings</button></header>
 <div class="upd" id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">Update now</button><button class="x" id="updX" title="Later">×</button></div>
 <main>
   <div class="hero">
@@ -125,6 +128,10 @@ input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--l
     <div class="card pane" id="p-tr"></div>
   </div>
 </main>
+<div class="modal" id="hist"><div class="card box" style="width:min(620px,94vw)">
+  <div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;flex:1">Past meetings</h3><button class="x" id="histX">×</button></div>
+  <div id="histList" style="max-height:60vh;overflow:auto"></div>
+</div></div>
 <div class="modal" id="modal"><div class="card box">
   <h3 style="margin:0 0 4px">Settings</h3>
   <p class="empty" style="margin:0 0 16px">Your key is stored only on this computer.</p>
@@ -173,7 +180,18 @@ $("go").onclick=async()=>{
   catch(e){bar(0,"err");$("pstat").textContent="Failed";addLog(Date.now(),"error",String(e));$("msg").textContent=String(e);$("msg").classList.add("show");finish();if(/Settings/.test(e))openSettings()}
 };
 async function openSettings(){const s=await invoke("get_settings");$("key").value=s.api_key||"";$("model").value=s.model||"";$("modal").classList.add("show")}
-$("settingsBtn").onclick=openSettings;$("cancelS").onclick=()=>$("modal").classList.remove("show");
+$("settingsBtn").onclick=openSettings;
+async function openHistory(){
+  const L=await invoke("list_meetings");const box=$("histList");
+  box.innerHTML=L.length?"":'<span class="empty">No saved meetings yet. Results are saved here automatically.</span>';
+  L.forEach(m=>{const d=document.createElement("div");d.className="hi";
+    d.innerHTML=`<div class="m"><b dir="auto">${esc(m.title||m.file_name)}</b><small>${new Date(m.created).toLocaleString()} · ${esc(m.file_name)} · ${m.tasks} task(s)</small></div><button class="del" title="Delete">🗑</button>`;
+    d.onclick=async()=>{const j=await invoke("load_meeting",{id:String(m.id)});data=j;render(j);$("hist").classList.remove("show");
+      $("steps").classList.remove("show");$("prog").classList.remove("show");$("logs").classList.remove("show");$("msg").classList.remove("show")};
+    d.querySelector(".del").onclick=async e=>{e.stopPropagation();if(confirm("Delete this saved meeting?")){await invoke("delete_meeting",{id:String(m.id)});openHistory()}};
+    box.appendChild(d)});
+  $("hist").classList.add("show")}
+$("histBtn").onclick=openHistory;$("histX").onclick=()=>$("hist").classList.remove("show");$("cancelS").onclick=()=>$("modal").classList.remove("show");
 $("saveS").onclick=async()=>{await invoke("save_settings",{settings:{api_key:$("key").value.trim(),model:$("model").value.trim()}});$("modal").classList.remove("show")};
 invoke("get_settings").then(s=>{if(!s.api_key)openSettings()});
 T.app.getVersion().then(v=>$("ver").textContent="v"+v);

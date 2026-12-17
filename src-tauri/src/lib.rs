@@ -61,6 +61,52 @@ fn file_info(path: String) -> Result<Value, String> {
     let name = Path::new(&path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     Ok(json!({ "name": name, "size": m.len() }))
 }
+// ---------- history ----------
+fn meetings_dir(app: &AppHandle) -> PathBuf {
+    app.path().app_data_dir().unwrap_or_else(|_| PathBuf::from(".")).join("meetings")
+}
+fn valid_id(id: &str) -> bool {
+    !id.is_empty() && id.chars().all(|c| c.is_ascii_digit())
+}
+#[tauri::command]
+fn list_meetings(app: AppHandle) -> Vec<Value> {
+    let mut v: Vec<Value> = std::fs::read_dir(meetings_dir(&app))
+        .map(|rd| {
+            rd.filter_map(|e| e.ok())
+                .filter_map(|e| std::fs::read_to_string(e.path()).ok())
+                .filter_map(|s| serde_json::from_str::<Value>(&s).ok())
+                .map(|m| json!({
+                    "id": m["id"], "created": m["created"], "file_name": m["file_name"],
+                    "title": m["analysis"]["title"],
+                    "tasks": m["analysis"]["action_items"].as_array().map(|a| a.len()).unwrap_or(0)
+                }))
+                .collect()
+        })
+        .unwrap_or_default();
+    v.sort_by(|a, b| b["created"].as_u64().cmp(&a["created"].as_u64()));
+    v
+}
+#[tauri::command]
+fn load_meeting(app: AppHandle, id: String) -> Result<Value, String> {
+    if !valid_id(&id) { return Err("Bad id".into()); }
+    let s = std::fs::read_to_string(meetings_dir(&app).join(format!("{id}.json"))).map_err(|e| e.to_string())?;
+    serde_json::from_str(&s).map_err(|e| e.to_string())
+}
+#[tauri::command]
+fn delete_meeting(app: AppHandle, id: String) -> Result<(), String> {
+    if !valid_id(&id) { return Err("Bad id".into()); }
+    std::fs::remove_file(meetings_dir(&app).join(format!("{id}.json"))).map_err(|e| e.to_string())
+}
+fn save_meeting(app: &AppHandle, input: &str, transcript: &str, analysis: &Value) -> Result<u64, String> {
+    let dir = meetings_dir(app);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let id = now_ms();
+    let file_name = Path::new(input).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let rec = json!({ "id": id, "created": id, "file_name": file_name, "transcript": transcript, "analysis": analysis });
+    std::fs::write(dir.join(format!("{id}.json")), serde_json::to_string(&rec).unwrap()).map_err(|e| e.to_string())?;
+    Ok(id)
+}
+
 #[tauri::command]
 fn save_text(path: String, content: String) -> Result<(), String> {
     std::fs::write(path, content).map_err(|e| e.to_string())
@@ -415,6 +461,11 @@ async fn analyze(app: AppHandle, path: String, lang: String) -> Result<(), Strin
         let _ = std::fs::remove_dir_all(&work);
         match res {
             Ok((transcript, analysis)) => {
+                if let Err(e) = save_meeting(&app, &path, &transcript, &analysis) {
+                    let _ = app.emit("job", json!({ "kind": "log", "t": now_ms(), "level": "warn", "msg": format!("Could not save to history: {e}") }));
+                } else {
+                    let _ = app.emit("job", json!({ "kind": "log", "t": now_ms(), "level": "ok", "msg": "Saved to history" }));
+                }
                 let _ = app.emit("job", json!({ "kind": "done", "transcript": transcript, "analysis": analysis }));
             }
             Err(e) => {
@@ -430,7 +481,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings, file_info, save_text, analyze])
+        .invoke_handler(tauri::generate_handler![get_settings, save_settings, file_info, save_text, analyze, list_meetings, load_meeting, delete_meeting])
         .run(tauri::generate_context!())
         .expect("error while running Meeting AI");
 }
